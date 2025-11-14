@@ -1,21 +1,15 @@
 import os
 import google.generativeai as genai
 from flask import Flask, request, jsonify, abort
-from PIL import Image # Still need PIL to open the image data from the request
-
-# --- App & Gemini Configuration ---
+from PIL import Image 
 
 app = Flask(__name__)
 
-# API key is hardcoded for local testing (remember to secure this in production!)
-API_KEY = "AIzaSyBvzk166_QlEHgHWIZUEDWmtvY-mdEX--c"
+API_KEY = "INPUT API KEY HERE"
 genai.configure(api_key=API_KEY)
 
-# We use the 'gemini-1.5-flash' model because it supports both text and vision (multimodal).
-# It's also fast and cost-effective for this use case.
 model = genai.GenerativeModel('gemini-2.0-flash')
 
-# --- NEW: Build a Multimodal Prompt ---
 def build_multimodal_prompt(diseases):
     """
     Builds the prompt for Gemini, designed to work with both text and an image.
@@ -72,9 +66,7 @@ def analyze_nutrition():
     """
     API endpoint to analyze an uploaded product IMAGE using Gemini's vision capabilities.
     """
-    
-    # --- Input Validation ---
-    
+        
     if 'image' not in request.files:
         abort(400, description="No 'image' file part in the request.")
     
@@ -92,12 +84,10 @@ def analyze_nutrition():
     # --- End Validation ---
 
     try:
-            # --- NEW (Corrected): Prepare the image for Gemini ---
             # 1. Open the image file from the request stream using PIL
             img = Image.open(file.stream)
             
             # 2. The 'image_part' is just the PIL.Image object itself.
-            # The Gemini library is smart enough to handle this directly.
             image_part = img 
 
             # Build the text part of the prompt
@@ -117,6 +107,6 @@ def analyze_nutrition():
         print(f"Error calling Gemini API: {e}")
         abort(500, description="Error processing your request.")
 
-# --- Run the App ---
 if __name__ == "__main__":
+
     app.run(host='0.0.0.0', port=5000, debug=True)
